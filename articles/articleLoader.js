@@ -5,13 +5,23 @@ export async function loadArticlesList(container) {
   `;
 
   document.getElementById("openArticle").addEventListener("click", async () => {
-    const res = await fetch("./articles/article1.md");
-    const text = await res.text();
+    let response, text;
 
-    const html = text
-      .replace(/^# (.*$)/gim, "<h3>$1</h3>")
-      .replace(/\n/g, "<br>");
+    try {
+      // First, try to fetch from /articles/article1 (works locally via Node)
+      response = await fetch("/articles/article1");
+      if (!response.ok) throw new Error("fallback");
+      text = await response.text();
+    } catch {
+      // If it fails (on GitHub Pages), fetch the static .md file
+      response = await fetch("./articles/article1.md");
+      text = await response.text();
+      // Convert markdown manually to HTML
+      text = text
+        .replace(/^# (.*$)/gim, "<h3>$1</h3>")
+        .replace(/\n/g, "<br>");
+    }
 
-    container.innerHTML = `<div>${html}</div>`;
+    container.innerHTML = `<div>${text}</div>`;
   });
 }
